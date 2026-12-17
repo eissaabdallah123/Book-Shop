@@ -21,7 +21,7 @@ class _ProfilePageState extends State<ProfilePage> {
     'birth_date': '2006-02-14',
     'avatar': null,
     'balance': 100,
-  };
+  }; /////
   @override
   Widget build(BuildContext context) {
     return Scaffold(
