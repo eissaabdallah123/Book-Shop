@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:library_app/screens/splash_page.dart';
+//import 'package:library_app/screens/splash_page.dart';
+import 'package:library_app/screens/user_page.dart';
 
 void main() {
   runApp(const libraryApp());
@@ -11,6 +12,6 @@ class libraryApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(debugShowCheckedModeBanner: false, home: SplashPage());
+    return MaterialApp(debugShowCheckedModeBanner: false, home: UserPage());
   }
 }
