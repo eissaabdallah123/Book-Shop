@@ -10,10 +10,11 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _isSliding = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xff01104D),
+      backgroundColor: const Color(0xff01104D),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -58,7 +59,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue.shade700,
-                  foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -68,7 +68,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   offset: _isSliding ? const Offset(1.5, 0) : Offset.zero,
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeInOut,
-                  child: const Icon(Icons.arrow_forward_rounded, size: 28),
+                  child: const Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 28,
+                    color: Colors.white,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),

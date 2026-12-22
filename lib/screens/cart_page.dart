@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:library_app/providers/library_provider.dart';
+import 'package:library_app/models/book_model.dart';
 
-final List<Map<String, dynamic>> globalCartItems = [];
+import 'package:flutter/material.dart';
+import 'package:library_app/core/app_colors.dart';
 
 class CartPage extends StatefulWidget {
   const CartPage({super.key});
@@ -10,26 +13,14 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-  final Color _primaryColor = const Color(0xFF4F46E5);
-  final Color _darkTextColor = const Color(0xFF0F172A);
-  final Color _bodyTextColor = const Color(0xFF475569);
-  final Color _borderColor = const Color(0xFFE2E8f0);
-  final Color _bgLight = const Color(0xFFF8FAFC);
-
-  double get _totalPrice {
-    double total = 0.0;
-    for (var item in globalCartItems) {
-      total += (item['price'] ?? 0) * (item['quantity'] ?? 1);
-    }
-    return total;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<LibraryProvider>();
+
     return Scaffold(
-      backgroundColor: _bgLight,
+      backgroundColor: AppColors.bgLight,
       appBar: AppBar(
-        backgroundColor: _bgLight,
+        backgroundColor: AppColors.bgLight,
         elevation: 0,
         centerTitle: true,
         leadingWidth: 68,
@@ -40,14 +31,14 @@ class _CartPageState extends State<CartPage> {
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: _borderColor),
+              border: Border.all(color: AppColors.borderColor),
             ),
             child: IconButton(
               padding: EdgeInsets.zero,
               onPressed: () => Navigator.pop(context),
               icon: Icon(
                 Icons.arrow_back_rounded,
-                color: _primaryColor,
+                color: AppColors.primaryColor,
                 size: 20,
               ),
             ),
@@ -56,13 +47,13 @@ class _CartPageState extends State<CartPage> {
         title: Text(
           'My Cart',
           style: TextStyle(
-            color: _darkTextColor,
+            color: AppColors.darkTextColor,
             fontWeight: FontWeight.bold,
             fontSize: 20,
           ),
         ),
       ),
-      body: globalCartItems.isEmpty
+      body: provider.cartItems.isEmpty
           ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -70,7 +61,7 @@ class _CartPageState extends State<CartPage> {
                   Icon(
                     Icons.shopping_cart_checkout_outlined,
                     size: 80,
-                    color: _borderColor,
+                    color: AppColors.borderColor,
                   ),
                   const SizedBox(height: 16),
                   Text(
@@ -78,29 +69,34 @@ class _CartPageState extends State<CartPage> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: _darkTextColor,
+                      color: AppColors.darkTextColor,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Add some books from the library to get started',
-                    style: TextStyle(fontSize: 14, color: _bodyTextColor),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.bodyTextColor,
+                    ),
                   ),
                 ],
               ),
             )
           : ListView.builder(
               padding: const EdgeInsets.all(20),
-              itemCount: globalCartItems.length,
+              itemCount: provider.cartItems.length,
               itemBuilder: (context, index) {
-                final item = globalCartItems[index];
+                final item = provider.cartItems[index];
+                final BookModel book = item['book'];
+
                 return Container(
                   margin: const EdgeInsets.only(bottom: 14),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: _borderColor),
+                    border: Border.all(color: AppColors.borderColor),
                   ),
                   child: Row(
                     children: [
@@ -108,20 +104,20 @@ class _CartPageState extends State<CartPage> {
                         width: 60,
                         height: 80,
                         decoration: BoxDecoration(
-                          color: _primaryColor.withValues(alpha: 0.1),
+                          color: AppColors.primaryColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: item['cover'] != null
+                        child: book.cover != null
                             ? ClipRRect(
                                 borderRadius: BorderRadius.circular(12),
                                 child: Image.network(
-                                  item['cover'],
+                                  book.cover!,
                                   fit: BoxFit.cover,
                                 ),
                               )
                             : Icon(
                                 Icons.menu_book_rounded,
-                                color: _primaryColor,
+                                color: AppColors.primaryColor,
                               ),
                       ),
                       const SizedBox(width: 14),
@@ -130,28 +126,28 @@ class _CartPageState extends State<CartPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              item['title'] ?? 'Book Title',
+                              book.title,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: _darkTextColor,
+                                color: AppColors.darkTextColor,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              item['author'] ?? 'Author',
+                              book.author,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: _bodyTextColor,
+                                color: AppColors.bodyTextColor,
                               ),
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              '${item['price'] ?? 0} \$',
+                              '${book.price} \$',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: _primaryColor,
+                                color: AppColors.primaryColor,
                               ),
                             ),
                           ],
@@ -164,7 +160,7 @@ class _CartPageState extends State<CartPage> {
                           IconButton(
                             onPressed: () {
                               setState(() {
-                                globalCartItems.removeAt(index);
+                                provider.removeFromCart(index);
                               });
                             },
                             icon: const Icon(
@@ -185,7 +181,7 @@ class _CartPageState extends State<CartPage> {
                                 },
                                 child: Icon(
                                   Icons.remove_circle_outline,
-                                  color: _bodyTextColor,
+                                  color: AppColors.bodyTextColor,
                                   size: 22,
                                 ),
                               ),
@@ -197,7 +193,7 @@ class _CartPageState extends State<CartPage> {
                                   '${item['quantity'] ?? 1}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: _darkTextColor,
+                                    color: AppColors.darkTextColor,
                                   ),
                                 ),
                               ),
@@ -209,7 +205,7 @@ class _CartPageState extends State<CartPage> {
                                 },
                                 child: Icon(
                                   Icons.add_circle_outline,
-                                  color: _primaryColor,
+                                  color: AppColors.primaryColor,
                                   size: 22,
                                 ),
                               ),
@@ -222,13 +218,13 @@ class _CartPageState extends State<CartPage> {
                 );
               },
             ),
-      bottomNavigationBar: globalCartItems.isEmpty
+      bottomNavigationBar: provider.cartItems.isEmpty
           ? null
           : Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: _borderColor)),
+                border: Border(top: BorderSide(color: AppColors.borderColor)),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -240,16 +236,16 @@ class _CartPageState extends State<CartPage> {
                         'Total Price:',
                         style: TextStyle(
                           fontSize: 16,
-                          color: _bodyTextColor,
+                          color: AppColors.bodyTextColor,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       Text(
-                        '${_totalPrice.toStringAsFixed(2)} \$',
+                        '${provider.totalCartPrice.toStringAsFixed(2)} \$',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: _darkTextColor,
+                          color: AppColors.darkTextColor,
                         ),
                       ),
                     ],
@@ -261,7 +257,7 @@ class _CartPageState extends State<CartPage> {
                     child: ElevatedButton(
                       onPressed: () {},
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _primaryColor,
+                        backgroundColor: AppColors.primaryColor,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         shape: RoundedRectangleBorder(

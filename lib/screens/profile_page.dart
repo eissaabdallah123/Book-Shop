@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:library_app/screens/wallet_page.dart';
+import 'package:library_app/core/app_colors.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -8,12 +10,6 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  final Color _primaryColor = const Color(0xFF4F46E5);
-  final Color _darkTextColor = const Color(0xFF0F172A);
-  final Color _bodyTextColor = const Color(0xFF475569);
-  final Color _borderColor = const Color(0xFFE2E8f0);
-  final Color _bgLight = const Color(0xFFF8FAFC);
-
   final Map<String, dynamic> _userData = {
     'name': 'Eissa Abdallah',
     'email': 'eissa@gmail.com',
@@ -21,13 +17,14 @@ class _ProfilePageState extends State<ProfilePage> {
     'birth_date': '2006-02-14',
     'avatar': null,
     'balance': 100,
-  }; /////
+  };
+  bool _isArabic = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bgLight,
+      backgroundColor: AppColors.bgLight,
       appBar: AppBar(
-        backgroundColor: _bgLight,
+        backgroundColor: AppColors.bgLight,
         elevation: 0,
         centerTitle: true,
         automaticallyImplyLeading:
@@ -35,7 +32,7 @@ class _ProfilePageState extends State<ProfilePage> {
         title: Text(
           'Profile',
           style: TextStyle(
-            color: _darkTextColor,
+            color: AppColors.darkTextColor,
             fontWeight: FontWeight.bold,
             fontSize: 20,
           ),
@@ -49,14 +46,14 @@ class _ProfilePageState extends State<ProfilePage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: _borderColor),
+                border: Border.all(color: AppColors.borderColor),
               ),
               child: IconButton(
                 padding: EdgeInsets.zero,
                 onPressed: () {},
                 icon: Icon(
                   Icons.edit_outlined,
-                  color: _darkTextColor,
+                  color: AppColors.darkTextColor,
                   size: 20,
                 ),
               ),
@@ -74,7 +71,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   CircleAvatar(
                     radius: 52,
-                    backgroundColor: _borderColor,
+                    backgroundColor: AppColors.borderColor,
                     backgroundImage: _userData['avatar'] != null
                         ? NetworkImage(_userData['avatar'])
                         : null,
@@ -82,7 +79,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ? Icon(
                             Icons.person_rounded,
                             size: 55,
-                            color: _bodyTextColor,
+                            color: AppColors.bodyTextColor,
                           )
                         : null,
                   ),
@@ -94,7 +91,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: _primaryColor,
+                          color: AppColors.primaryColor,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 2.5),
                         ),
@@ -117,16 +114,21 @@ class _ProfilePageState extends State<ProfilePage> {
             const SizedBox(height: 24),
 
             GestureDetector(
-              onTap: () {},
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const WalletPage()),
+                );
+              },
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: _primaryColor,
+                  color: AppColors.primaryColor,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: _primaryColor.withValues(alpha: 0.3),
+                      color: AppColors.primaryColor.withValues(alpha: 0.3),
                       blurRadius: 12,
                       offset: const Offset(0, 6),
                     ),
@@ -184,6 +186,256 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ],
                 ),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Personal Information',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkTextColor,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.phone_rounded,
+                          color: AppColors.primaryColor,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Phone Number',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: AppColors.bodyTextColor,
+                              ),
+                            ),
+                            Spacer(),
+                            Text(
+                              _userData['phone_number'] ?? 'not get',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.darkTextColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Divider(height: 24, color: AppColors.bodyTextColor),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.calendar_today_rounded,
+                          color: AppColors.primaryColor,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Date of Birth',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: AppColors.bodyTextColor,
+                              ),
+                            ),
+                            Spacer(),
+                            Text(
+                              _userData['birth_date'] ?? 'Not set',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.darkTextColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppColors.borderColor),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Settings & Actions',
+                    style: TextStyle(
+                      color: AppColors.darkTextColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor.withValues(alpha: .1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.language_rounded,
+                          color: AppColors.primaryColor,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          'Language',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.darkTextColor,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        _isArabic ? 'العربية' : 'English',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.bodyTextColor,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Switch(
+                        value: _isArabic,
+                        activeColor: AppColors.primaryColor,
+                        onChanged: (value) {
+                          setState(() {
+                            _isArabic = value;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                  Divider(height: 20, color: AppColors.borderColor),
+                  InkWell(
+                    onTap: () {},
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryColor.withValues(
+                                alpha: 0.1,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.lock_outline_rounded,
+                              color: AppColors.primaryColor,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              'Change Password',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.darkTextColor,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            size: 16,
+                            color: AppColors.bodyTextColor,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Divider(height: 20, color: AppColors.borderColor),
+                  InkWell(
+                    onTap: () {},
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.logout_rounded,
+                            color: Colors.red,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        const Expanded(
+                          child: Text(
+                            'Logout',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.red,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 16,
+                          color: Colors.red,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

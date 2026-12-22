@@ -1,33 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:library_app/providers/library_provider.dart';
 import 'package:library_app/screens/admin_page.dart';
 import 'package:library_app/screens/create_account_page.dart';
 import 'package:library_app/screens/user_page.dart';
 import 'package:library_app/services/auth_service.dart';
+import 'package:library_app/core/app_colors.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({Key? key});
+  const LoginPage({super.key});
   @override
-  State<LoginPage> createState() {
-    return _LoginPageState();
-  }
+  State<LoginPage> createState() => _LoginPageState();
 }
 
 class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
   bool _isPasswordVisible = false;
 
-  //هون براقب الحقول اللي بدخلها المستخدم ليبعتن للباك
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  //الوان الصفحة اذا حبينا نغير
-  final Color _primaryColor = const Color(0xFF4F46E5);
-  final Color _darkTextColor = const Color(0xFF0F172A);
-  final Color _bodyTextColor = const Color(0xFF475569);
-  final Color _borderColor = const Color(0xFFE2E8f0);
-  final Color _bgLight = const Color(0xFFF8FAFC);
-
-  //هي الدالة للتنظيف يعني بس نسكر الصفحة منشان التطبيق يضل خفيف و سريع
   @override
   void dispose() {
     _phoneController.dispose();
@@ -35,12 +27,10 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  //هون بربط بين شاشة التصميم وملف الربط
   Future<void> _loginUser() async {
-    String phone = _phoneController.text.trim(); //هون لتشيل الفراغات بالرقم
+    String phone = _phoneController.text.trim();
     String password = _passwordController.text;
 
-    // هون للتحقق من حقول الادخال اذا في اي حقل فاضي اذا فاضي بتظهرلو شريط تنبيه لمدة ثواني
     if (phone.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -51,12 +41,10 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     setState(() => _isLoading = true);
-    String? role = await AuthService().login(phone, password); //  وبيبعتلها الرقم و الباسوورد وبرجعلو اذا هوي ادمن او يوزر srervices بينادي الدالة اللي بملف ال
+    String? role = await AuthService().login(phone, password);
     setState(() => _isLoading = false);
 
-    //هن منشان التطبيق لا ينهار اذا المستخدم كبس زر  تسجيل الدخول وغير رأيو وكبس زر الرجوع
-    if (!mounted)
-      return; //بيسال اذا الشاشة لسا مفتوحة مو مفتوحة وقف الكود ولا تكمل
+    if (!mounted) return;
 
     if (role == 'admin') {
       Navigator.pushReplacement(
@@ -64,6 +52,10 @@ class _LoginPageState extends State<LoginPage> {
         MaterialPageRoute(builder: (context) => const AdminPage()),
       );
     } else if (role == 'user') {
+      context.read<LibraryProvider>().setUserData(
+        name: 'Eissa Abdallah',
+        avatar: null,
+      );
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const UserPage()),
@@ -78,50 +70,46 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bgLight,
+      backgroundColor: AppColors.bgLight,
       body: Stack(
         children: [
-          _BackgroundDecoration(color: _primaryColor),
+          _BackgroundDecoration(color: AppColors.primaryColor),
           SafeArea(
-            child: Expanded(
-              child: SingleChildScrollView(
-                physics: BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Column(
-                  children: [
-                    _LoginHeader(
-                      darkColor: _darkTextColor,
-                      bodyColor: _bodyTextColor,
-                    ),
-                    const SizedBox(height: 48),
-                    _LoginFromFields(
-                      primaryColor: _primaryColor,
-                      darkColor: _darkTextColor,
-                      bodyColor: _bodyTextColor,
-                      borderColor: _borderColor,
-                      isPasswordVisible: _isPasswordVisible,
-                      phoneController: _phoneController,
-                      passwordController: _passwordController,
-                      onTogglePassword: () {
-                        setState(
-                          () => _isPasswordVisible = !_isPasswordVisible,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 48),
+            child: SingleChildScrollView(
+              physics: BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: Column(
+                children: [
+                  _LoginHeader(
+                    darkColor: AppColors.darkTextColor,
+                    bodyColor: AppColors.bodyTextColor,
+                  ),
+                  const SizedBox(height: 48),
+                  _LoginFromFields(
+                    primaryColor: AppColors.primaryColor,
+                    darkColor: AppColors.darkTextColor,
+                    bodyColor: AppColors.bodyTextColor,
+                    borderColor: AppColors.borderColor,
+                    isPasswordVisible: _isPasswordVisible,
+                    phoneController: _phoneController,
+                    passwordController: _passwordController,
+                    onTogglePassword: () {
+                      setState(() => _isPasswordVisible = !_isPasswordVisible);
+                    },
+                  ),
+                  const SizedBox(height: 48),
 
-                    _LoginButton(
-                      btnColor: _darkTextColor,
-                      isLoading: _isLoading, // <-- مررنا حالة التحميل
-                      onPressed: _loginUser,
-                    ),
-                    const SizedBox(height: 10),
-                    _FooterSection(
-                      primaryColor: _primaryColor,
-                      bodyColor: _bodyTextColor,
-                    ),
-                  ],
-                ),
+                  _LoginButton(
+                    btnColor: AppColors.darkTextColor,
+                    isLoading: _isLoading, // <-- مررنا حالة التحميل
+                    onPressed: _loginUser,
+                  ),
+                  const SizedBox(height: 10),
+                  _FooterSection(
+                    primaryColor: AppColors.primaryColor,
+                    bodyColor: AppColors.bodyTextColor,
+                  ),
+                ],
               ),
             ),
           ),

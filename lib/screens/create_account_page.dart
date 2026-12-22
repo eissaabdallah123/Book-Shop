@@ -4,6 +4,7 @@ import 'package:library_app/screens/user_page.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:library_app/services/auth_service.dart';
+import 'package:library_app/core/app_colors.dart';
 
 class CreateAccountPage extends StatefulWidget {
   const CreateAccountPage({super.key});
@@ -23,18 +24,10 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   //هون براقب الحقول اللي بدخلها المستخدم ليبعتن للباك
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-  final TextEditingController _dobController =
-      TextEditingController(); //date of birth
+  final TextEditingController _dobController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
-
-  //page colors
-  final Color _primaryColor = const Color(0xFF4F46E5);
-  final Color _darkTextColor = const Color(0xFF0F172A);
-  final Color _bodyTextColor = const Color(0xFF475569);
-  final Color _borderColor = const Color(0xFFE2E8f0);
-  final Color _bgLight = const Color(0xFFF8FAFC);
 
   @override
   void dispose() {
@@ -69,8 +62,9 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
       lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
-          data: Theme.of(context)
-              .copyWith(colorScheme: ColorScheme.light(primary: _primaryColor)),
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(primary: AppColors.primaryColor),
+          ),
           child: child!,
         );
       },
@@ -125,7 +119,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
     if (!mounted) return;
 
     if (errorMessage == null) {
-      // نجح إنشاء الحساب! ننتقل لصفحة اليوزر
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("Account created successfully!")),
       );
@@ -135,7 +128,6 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
         (route) => false,
       );
     } else {
-      // فشل! نعرض رسالة الخطأ اللي إجت من الباك إند مباشرة
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(errorMessage)));
     }
@@ -144,15 +136,14 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bgLight,
+      backgroundColor: AppColors.bgLight,
       body: Stack(
         children: [
-          _BackgroundDecoration(color: _primaryColor),
+          _BackgroundDecoration(color: AppColors.primaryColor),
           SafeArea(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: 28),
-
               child: Column(
                 children: [
                   const SizedBox(height: 30),
@@ -166,15 +157,15 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
-                            color: _darkTextColor,
-                            letterSpacing: -0.5,
+                            color: AppColors.darkTextColor,
+                            letterSpacing: 0.5,
                           ),
                         ),
                         Text(
                           'Join to our library community ',
                           style: TextStyle(
                             fontSize: 16,
-                            color: _bodyTextColor,
+                            color: AppColors.bodyTextColor,
                             height: 1.5,
                           ),
                         ),
@@ -184,15 +175,15 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                   const SizedBox(height: 28),
                   _AvatarPicker(
                     selectedImage: _selectedImage,
-                    primaryColor: _primaryColor,
+                    primaryColor: AppColors.primaryColor,
                     onTap: _pickImage,
                   ),
                   const SizedBox(height: 32),
                   _SignUpFormFields(
-                    primaryColor: _primaryColor,
-                    darkColor: _darkTextColor,
-                    bodyColor: _bodyTextColor,
-                    borderColor: _borderColor,
+                    primaryColor: AppColors.primaryColor,
+                    darkColor: AppColors.darkTextColor,
+                    bodyColor: AppColors.bodyTextColor,
+                    borderColor: AppColors.borderColor,
                     nameController: _nameController,
                     phoneController: _phoneController,
                     dobController: _dobController,
@@ -213,7 +204,7 @@ class _CreateAccountPageState extends State<CreateAccountPage> {
                   ),
                   const SizedBox(height: 36),
                   _SignUpButton(
-                    btnColor: _darkTextColor,
+                    btnColor: AppColors.darkTextColor,
                     isLoading: _isLoading,
                     onPressed: _createAccount,
                   ),

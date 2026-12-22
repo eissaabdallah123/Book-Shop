@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:library_app/services/book_service.dart';
 
 class AuthService {
   final Dio _dio = Dio(
     BaseOptions(
       //حزمة اعدادات اساسية
-      baseUrl: "https://example.com",
+      baseUrl:
+          "https://artistic-supplied-shades-suits.trycloudflare.com/api/auth",
       headers: {'Accept': 'application/json'},
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
@@ -19,13 +21,20 @@ class AuthService {
         '/login',
         data: {'phone_number': phone, 'password': password},
       );
-
+      print("LOGIN SUCCEDD DATA: ${response.data}");
       if (response.statusCode == 200) {
-        return response.data['role'];
+        final resData = response.data;
+
+        BookService.token = resData['token'] ?? resData['data']?['token']; //هون لنحفظ التوكن منشان نستخدمو بباقي الطلبات
+        return resData['role'] ??
+            resData['user']?['role'] ??
+            resData['data']?['user']?['role'] ??
+            resData['data']?['role'];
       }
       return null;
     } on DioException catch (e) {
       print("Login Error: ${e.response?.data ?? e.message}");
+      print("LOGIN SUCCEDD DATA: ${e.response?.data}");
       return null;
     }
   }
@@ -40,9 +49,10 @@ class AuthService {
     try {
       FormData formData = FormData.fromMap({
         'name': name,
-        'phone': phone,
+        'phone_number': phone,
         'date_of_birth': dob,
         'password': password,
+        'password_confirmation': password,
         if (avatar != null)
           'avatar': await MultipartFile.fromFile(
             avatar.path,
